@@ -16,7 +16,7 @@ PLAYER = p.Rect((300, 250, 50, 50))
 #Loop pra rodar o game
 RUN_TMP = True
 while RUN_TMP:
-    p.draw.rect(TELA, (255, 0, 0), PLAYER) #Mostra a tela e o jogador
+    p.draw.rect(TELA, (29, 0, 0), PLAYER) #Mostra a tela e o jogador
     
     key = p.key.get_pressed()
     if key[p.K_a] == True:
