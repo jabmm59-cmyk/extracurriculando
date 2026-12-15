@@ -1,212 +1,150 @@
 import artes
 from dados import BOSSES
-import funcoes
-
-
-def criar_jogador():
-    funcoes.limpar_tela()
-    print(artes.ARTE_TITULO)
-    funcoes.esperar_enter("Pressione ENTER para continuar.")
-
-    funcoes.limpar_tela()
-    funcoes.caixa_dialogo(
-        "Sistema",
-        "A tua maquina explodiu apos uma sabotagem. Bateste com a cabeca e acordaste sem memoria.",
-    )
-
-    funcoes.limpar_tela()
-    print(artes.ARTE_GUIA)
-    funcoes.caixa_dialogo(
-        "Guia Misterioso",
-        "Ei! Derrota os bosses, volta a casa e executa git clone no PC Unix para recuperar o teu codigo!",
-    )
-
-    funcoes.limpar_tela()
-    nome = input("Indica o nome da tua personagem: ").strip() or "Dev_Sem_Memoria"
-    return {
-        "nome": nome,
-        "hp": 100,
-        "hp_max": 100,
-        "level": 1,
-        "forca": 3,
-        "exp": 0,
-        "exp_prox": 40,
-        "bits": 25,
-        "inventario": ["Pocao de Cura"],
-        "bau": ["Pocao de Cura"],
-        "status": "vivo",
-        "local": "casa",
-        "bosses_derrotados": [],
-        "repos_liberados": [],
-        "repos_clonados": [],
-        "plot_ativado": False,
-    }
-
-
-def executar_plot_twist(jogador):
-    funcoes.limpar_tela()
-    print(artes.ARTE_TERRY)
-    funcoes.caixa_dialogo(
-        "Memoria Restaurada",
-        f"Todo o codigo original voltou! Nao eras apenas {jogador['nome']}... es TERRY A DAVIS!",
-    )
-
-    funcoes.limpar_tela()
-    print(artes.ARTE_IMPOSTOR)
-    funcoes.caixa_dialogo(
-        "Bob Adalberto Terceiro Secundario",
-        "Era eu todo o tempo a fingir ser o teu guia! Agora prepara-te para perder o teu trono!",
-    )
-
-    resultado = funcoes.batalhar(jogador, BOSSES["impostor"])
-    if resultado == "vitoria":
-        jogador["nome"] = "Terry A Davis"
-        funcoes.limpar_tela()
-        print(artes.ARTE_TERRY)
-        funcoes.caixa_dialogo(
-            "Trono Restaurado",
-            "Bob Adalberto Terceiro Secundario foi derrotado! Terry A Davis reassume o trono de Programador mais inteligente vivo!",
-        )
-        funcoes.mostrar_status(jogador)
-        return True
-    return False
+import funcoes as fn
 
 
 def main():
-    jogador = criar_jogador()
+    fn.cena(artes.ARTE_TITULO, "THE LAST COMMIT", "Apos uma sabotagem, sua maquina explodiu e voce despertou sem suas memorias.")
+    fn.cena(artes.ARTE_GUIA, "O Guia", "Derrote os guardioes, retorne a sua residencia e utilize o computador Unix para clonar os repositorios.")
 
-    while jogador["status"] == "vivo":
-        funcoes.desenhar_mapa_e_ambiente(jogador)
-        local = jogador["local"]
+    fn.cls()
+    nome = input("Informe o nome do seu personagem: ").strip()
+    if nome == "":
+        nome = "Viajante"
 
-        opcoes = []
+    jog = {
+        "nome": nome,
+        "hp": 100,
+        "hp_max": 100,
+        "lvl": 1,
+        "frc": 3,
+        "exp": 0,
+        "exp_p": 40,
+        "bits": 25,
+        "inv": ["Pocao de Cura"],
+        "bau": ["Pocao de Cura"],
+        "loc": "casa",
+        "mortos": [],
+        "urls": [],
+        "clones": [],
+        "plot": False,
+    }
 
-        if local == "casa":
-            opcoes.append(("Sai de casa (ir para a Praca do Kernel)", "ir_praca"))
-            opcoes.append(("Abrir o bau de metal", "bau"))
-            opcoes.append(("Usar o computador Unix (git clone / terminal)", "pc"))
+    while True:
+        fn.mapa(jog)
+        loc = jog["loc"]
+        ops = []
 
-        elif local == "praca":
-            opcoes.append(("Voltar para a tua casa", "ir_casa"))
-            opcoes.append(("Vai para a cabana da feiticeira", "ir_feiticeira"))
-            opcoes.append(("Vai para o Laboratorio do Kernel (Linus Torvalds)", "ir_laboratorio"))
-            opcoes.append(("Vai para o Arquivo C Original (Dennis Ritchie)", "ir_arquivo_c"))
-            opcoes.append(("Vai para a Torre do Codigo Livre (Richard Stallman)", "ir_torre_gnu"))
-            opcoes.append(("Vai para o Templo do Codigo Antigo (Grace Hopper)", "ir_templo"))
-            opcoes.append(("Explorar arredores (enfrentar bug aleatorio)", "explorar"))
-
-        elif local == "feiticeira":
-            opcoes.append(("Comprar pocao de cura / falar com a feiticeira", "loja"))
-            opcoes.append(("Sair para a Praca do Kernel", "ir_praca"))
-
-        elif local == "laboratorio":
-            if "linus" not in jogador["bosses_derrotados"]:
-                opcoes.append(("Desafiar Linus Torvalds", "boss_linus"))
+        if loc == "casa":
+            ops.append(("Sair de casa (dirigir-se a Praca do Kernel)", "ir_praca"))
+            ops.append(("Abrir o bau metalico", "bau"))
+            ops.append(("Acessar o computador Unix", "pc"))
+        elif loc == "praca":
+            ops.append(("Retornar para sua residencia", "ir_casa"))
+            ops.append(("Dirigir-se a cabana de Kathleen Booth", "ir_feiticeira"))
+            ops.append(("Dirigir-se ao Laboratorio do Kernel (Linus Torvalds)", "ir_laboratorio"))
+            ops.append(("Dirigir-se ao Arquivo C Original (Dennis Ritchie)", "ir_arquivo_c"))
+            ops.append(("Dirigir-se a Torre do Codigo Livre (Richard Stallman)", "ir_torre_gnu"))
+            ops.append(("Dirigir-se ao Templo do Codigo Antigo (Grace Hopper)", "ir_templo"))
+            ops.append(("Explorar os arredores", "bug"))
+        elif loc == "feiticeira":
+            ops.append(("Negociar com Kathleen Booth", "loja"))
+            ops.append(("Retornar a Praca do Kernel", "ir_praca"))
+        elif loc == "laboratorio":
+            if "linus" not in jog["mortos"]:
+                ops.append(("Desafiar Linus Torvalds", "boss_linus"))
             else:
-                opcoes.append(("Examinar servidores (Linus ja derrotado)", "info_linus"))
-            opcoes.append(("Sair para a Praca do Kernel", "ir_praca"))
-
-        elif local == "arquivo_c":
-            if "dennis" not in jogador["bosses_derrotados"]:
-                opcoes.append(("Desafiar Dennis Ritchie", "boss_dennis"))
+                ops.append(("Linus Torvalds ja foi derrotado", "nada"))
+            ops.append(("Retornar a Praca do Kernel", "ir_praca"))
+        elif loc == "arquivo_c":
+            if "dennis" not in jog["mortos"]:
+                ops.append(("Desafiar Dennis Ritchie", "boss_dennis"))
             else:
-                opcoes.append(("Examinar terminais C (Dennis ja derrotado)", "info_dennis"))
-            opcoes.append(("Sair para a Praca do Kernel", "ir_praca"))
-
-        elif local == "torre_gnu":
-            if "stallman" not in jogador["bosses_derrotados"]:
-                opcoes.append(("Desafiar Richard Stallman", "boss_stallman"))
+                ops.append(("Dennis Ritchie ja foi derrotado", "nada"))
+            ops.append(("Retornar a Praca do Kernel", "ir_praca"))
+        elif loc == "torre_gnu":
+            if "stallman" not in jog["mortos"]:
+                ops.append(("Desafiar Richard Stallman", "boss_stallman"))
             else:
-                opcoes.append(("Examinar compiladores (Stallman ja derrotado)", "info_stallman"))
-            opcoes.append(("Sair para a Praca do Kernel", "ir_praca"))
-
-        elif local == "templo":
-            if "grace" not in jogador["bosses_derrotados"]:
-                opcoes.append(("Desafiar Grace Hopper", "boss_grace"))
+                ops.append(("Richard Stallman ja foi derrotado", "nada"))
+            ops.append(("Retornar a Praca do Kernel", "ir_praca"))
+        elif loc == "templo":
+            if "grace" not in jog["mortos"]:
+                ops.append(("Desafiar Grace Hopper", "boss_grace"))
             else:
-                opcoes.append(("Examinar altar (Grace ja derrotada)", "info_grace"))
-            opcoes.append(("Sair para a Praca do Kernel", "ir_praca"))
+                ops.append(("Grace Hopper ja foi derrotada", "nada"))
+            ops.append(("Retornar a Praca do Kernel", "ir_praca"))
 
-        opcoes.append(("Usar item do inventario", "usar_item"))
-        opcoes.append(("Visualizar status completo", "status"))
-        opcoes.append(("Sair do jogo", "sair"))
+        ops.append(("Utilizar item do inventario", "item"))
+        ops.append(("Consultar status", "status"))
+        ops.append(("Encerrar jornada", "sair"))
 
-        print("\nACOES DISPONIVEIS:")
-        for idx, (texto, _) in enumerate(opcoes, start=1):
-            print(f"{idx}. {texto}")
+        i = 1
+        for txt, _ in ops:
+            print(f"{i}. {txt}")
+            i = i + 1
 
-        escolha = input("\nO que fazes? ").strip()
-        if not escolha.isdigit() or not (1 <= int(escolha) <= len(opcoes)):
-            print("\nComando invalido! Escolhe um numero da lista.")
-            funcoes.esperar_enter("Pressione ENTER para continuar.")
+        esc = input("\nSelecione uma opcao: ").strip()
+        if not esc.isdigit():
+            continue
+        num = int(esc)
+        if num < 1 or num > len(ops):
             continue
 
-        acao = opcoes[int(escolha) - 1][1]
+        ac = ops[num - 1][1]
 
-        destinos = {
-            "ir_praca": "praca",
-            "ir_casa": "casa",
-            "ir_feiticeira": "feiticeira",
-            "ir_laboratorio": "laboratorio",
-            "ir_arquivo_c": "arquivo_c",
-            "ir_torre_gnu": "torre_gnu",
-            "ir_templo": "templo",
-        }
-
-        if acao in destinos:
-            jogador["local"] = destinos[acao]
-        elif acao == "bau":
-            funcoes.abrir_bau(jogador)
-        elif acao == "pc":
-            evento = funcoes.computador_unix(jogador)
-            if evento == "plot_twist":
-                venceu = executar_plot_twist(jogador)
-                funcoes.limpar_tela()
-                if not venceu:
-                    print(artes.ARTE_GAME_OVER)
-                    funcoes.esperar_enter("Pressione ENTER para continuar.")
+        if ac == "ir_praca":
+            jog["loc"] = "praca"
+        elif ac == "ir_casa":
+            jog["loc"] = "casa"
+        elif ac == "ir_feiticeira":
+            jog["loc"] = "feiticeira"
+        elif ac == "ir_laboratorio":
+            jog["loc"] = "laboratorio"
+        elif ac == "ir_arquivo_c":
+            jog["loc"] = "arquivo_c"
+        elif ac == "ir_torre_gnu":
+            jog["loc"] = "torre_gnu"
+        elif ac == "ir_templo":
+            jog["loc"] = "templo"
+        elif ac == "bau":
+            fn.bau(jog)
+        elif ac == "pc":
+            ev = fn.abrir_pc(jog)
+            if ev == "plot":
+                fn.cena(artes.ARTE_TERRY, "MEMORIA RESTAURADA", f"Todas as lembrancas retornaram! Voce nao era apenas {nome}... voce e TERRY A DAVIS!")
+                fn.cena(artes.ARTE_IMPOSTOR, "BOB ADALBERTO TERCEIRO SECUNDARIO", "Fui eu quem guiou seus passos para tomar o seu lugar. Prepare-se para o duelo final!")
+                res = fn.batalha(jog, BOSSES["impostor"])
+                if res == "vitoria":
+                    jog["nome"] = "Terry A Davis"
+                    fn.cena(artes.ARTE_TERRY, "VITORIA FINAL", "Terry A Davis derrotou o impostor e reassumiu legitimamente o seu trono!")
+                else:
+                    fn.cena(artes.ARTE_GAME_OVER, "FIM DE JOGO", "Voce sucumbiu diante do impostor.")
                 break
-        elif acao == "loja":
-            funcoes.loja_feiticeira(jogador)
-        elif acao == "explorar":
-            res = funcoes.enfrentar_monstro_aleatorio(jogador)
-            if res in ("derrota", "sair"):
-                funcoes.limpar_tela()
-                print(artes.ARTE_GAME_OVER)
-                funcoes.esperar_enter("Pressione ENTER para continuar.")
+        elif ac == "loja":
+            fn.loja(jog)
+        elif ac == "bug":
+            res = fn.bug(jog)
+            if res == "derrota" or res == "sair":
+                fn.cena(artes.ARTE_GAME_OVER, "FIM DE JOGO", "Sua jornada chegou ao fim.")
                 break
-        elif acao.startswith("boss_"):
-            boss_id = acao.replace("boss_", "")
-            boss = BOSSES[boss_id]
-            res = funcoes.batalhar(jogador, boss)
+        elif ac.startswith("boss_"):
+            b_id = ac.replace("boss_", "")
+            b = BOSSES[b_id]
+            res = fn.batalha(jog, b)
             if res == "vitoria":
-                jogador["bosses_derrotados"].append(boss_id)
-                jogador["repos_liberados"].append(boss["repo_url"])
-                funcoes.limpar_tela()
-                print(artes.ARTE_GUIA)
-                funcoes.caixa_dialogo(
-                    "Guia Misterioso",
-                    f"Boa! Volta a casa e executa no PC Unix: git clone {boss['repo_url']}",
-                )
-            elif res in ("derrota", "sair"):
-                funcoes.limpar_tela()
-                print(artes.ARTE_GAME_OVER)
-                funcoes.esperar_enter("Pressione ENTER para continuar.")
+                jog["mortos"].append(b_id)
+                jog["urls"].append(b["url"])
+                fn.cena(artes.ARTE_GUIA, "FRAGMENTO LIBERADO", f"Retorne a sua residencia e execute no computador Unix: git clone {b['url']}")
+            elif res == "derrota" or res == "sair":
+                fn.cena(artes.ARTE_GAME_OVER, "FIM DE JOGO", "Sua jornada chegou ao fim.")
                 break
-        elif acao.startswith("info_"):
-            funcoes.limpar_tela()
-            print("Este boss ja foi derrotado e o fragmento dele ja foi libertado para git clone em casa.")
-            funcoes.esperar_enter("Pressione ENTER para continuar.")
-        elif acao == "usar_item":
-            funcoes.usar_item(jogador)
-        elif acao == "status":
-            funcoes.mostrar_status(jogador)
-        elif acao == "sair":
-            jogador["status"] = "saiu"
-            funcoes.limpar_tela()
-            print("Terminaste a aventura.")
-            print(artes.ARTE_GAME_OVER)
-            funcoes.esperar_enter("Pressione ENTER para continuar.")
+        elif ac == "item":
+            fn.usar_item(jog)
+        elif ac == "status":
+            fn.status(jog)
+        elif ac == "sair":
+            fn.cena(artes.ARTE_GAME_OVER, "ENCERRAMENTO", "Ate a proxima jornada.")
             break
 
 
